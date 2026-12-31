@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from gherkin.parser import Parser
+
 from gherkin_formatter.parser_writer import GherkinFormatter
 
 
@@ -322,6 +324,20 @@ def test_format_docstring_plain_text_internal_structure() -> None:
     expected_output = "\n".join(expected_lines)
     actual_output = formatter.format().strip()
     assert actual_output == expected_output
+
+
+def test_format_datatable_preserves_escaped_cell_values() -> None:
+    """Keep newlines, literal backslashes and adjacent pipes distinct."""
+    rows = [["Value"], ["a\nb"], [r"a\nb"], [r"a\|b"]]
+    formatted = GherkinFormatter(create_datatable_step_ast(rows)).format()
+    assert formatted.splitlines()[-4:] == [
+        "      | Value  |",
+        r"      | a\nb   |",
+        r"      | a\\nb  |",
+        r"      | a\\\|b |",
+    ]
+    reparsed = Parser().parse(formatted)
+    assert GherkinFormatter(reparsed).format() == formatted
 
 
 def test_format_datatable_cell_with_pipe() -> None:

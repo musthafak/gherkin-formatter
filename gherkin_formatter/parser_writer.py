@@ -259,18 +259,19 @@ class GherkinFormatter:
                 self._indent_line("| |", current_indent_level) for _ in table_node_rows
             ]
 
-        def _escape_pipe(val: str) -> str:
-            return val.replace("|", "\\|")
+        def _escape_cell(val: str) -> str:
+            # Escape literal backslashes before adding any for newlines or pipes.
+            return val.replace("\\", "\\\\").replace("\n", "\\n").replace("|", "\\|")
 
         col_widths: list[int] = [0] * num_columns
         for row_data in table_node_rows:
             for i, cell in enumerate(row_data["cells"]):
-                col_widths[i] = max(col_widths[i], len(_escape_pipe(cell["value"])))
+                col_widths[i] = max(col_widths[i], len(_escape_cell(cell["value"])))
 
         formatted_lines: list[str] = []
         for row_data in table_node_rows:
             formatted_cells: list[str] = [
-                _escape_pipe(cell["value"]).ljust(col_widths[i])
+                _escape_cell(cell["value"]).ljust(col_widths[i])
                 for i, cell in enumerate(row_data["cells"])
             ]
             formatted_lines.append(
